@@ -46,6 +46,12 @@ export default function Navbar() {
               </Link>
               <Link
                 className="text-gray-300 hover:text-orange-400 transition-colors duration-200 font-medium px-3 py-2 rounded-md hover:bg-white/5 text-sm lg:text-base"
+                href="/cars"
+              >
+                Cars
+              </Link>
+              <Link
+                className="text-gray-300 hover:text-orange-400 transition-colors duration-200 font-medium px-3 py-2 rounded-md hover:bg-white/5 text-sm lg:text-base"
                 href="/about"
               >
                 About Us
@@ -113,6 +119,13 @@ export default function Navbar() {
                     </svg>
                     Shop
                   </span>
+                </Link>
+                <Link
+                  onClick={closeMobileMenu}
+                  className="text-gray-300 hover:text-orange-400 hover:bg-white/5 transition-colors duration-200 font-medium px-4 py-3 rounded-lg text-base"
+                  href="/cars"
+                >
+                  Cars
                 </Link>
                 <Link
                   onClick={closeMobileMenu}

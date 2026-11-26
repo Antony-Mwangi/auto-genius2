@@ -167,7 +167,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Lock down admin panel
-  if (pathname.startsWith("/admin/dashboard")) {
+  if (pathname.startsWith("/admin/dashboard") || pathname.startsWith("/admin/cars")) {
     if (!adminToken) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
@@ -200,6 +200,8 @@ export const config = {
     "/admin/login",
     "/admin/dashboard",       
     "/admin/dashboard/:path*", 
+    "/admin/cars",
+    "/admin/cars/:path*",
     "/dashboard",             
     "/dashboard/:path*",
   ],

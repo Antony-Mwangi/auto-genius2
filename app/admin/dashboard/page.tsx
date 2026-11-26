@@ -2246,6 +2246,9 @@ export default function AdminDashboardPage() {
                 </span>
                 {pendingQuotes > 0 && <span className="bg-blue-500 text-white text-xs px-2.5 py-0.5 rounded-full font-bold">{pendingQuotes}</span>}
               </button>
+              <Link href="/admin/cars" className="w-full text-left p-3.5 rounded-xl font-semibold text-sm transition flex items-center gap-3 text-gray-400 hover:bg-white/5">
+                <span>Car Sales</span>
+              </Link>
             </nav>
           </div>
           
