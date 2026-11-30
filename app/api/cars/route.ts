@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const page = Math.max(1, Number(searchParams.get("page") || 1));
     const limit = Math.min(24, Math.max(1, Number(searchParams.get("limit") || 12)));
-    const query: Record<string, unknown> = { published: true, availability: { $ne: "sold" } };
+    const query: Record<string, unknown> = { published: { $ne: false }, availability: { $ne: "sold" } };
 
     const search = cleanText(searchParams.get("search"), 100);
     const make = cleanText(searchParams.get("make"), 60);
@@ -61,7 +61,10 @@ export async function GET(request: NextRequest) {
       Car.countDocuments(query),
     ]);
 
-    return NextResponse.json({ cars, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+    return NextResponse.json(
+      { cars, pagination: { page, limit, total, pages: Math.ceil(total / limit) } },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     console.error("Cars GET error:", error);
     return NextResponse.json({ message: "Unable to load vehicles." }, { status: 500 });

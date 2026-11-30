@@ -57,7 +57,7 @@ export default function CarsPage() {
     if (bodyType) params.set("bodyType", bodyType);
     if (condition) params.set("condition", condition);
     if (maxMileage) params.set("maxMileage", maxMileage);
-    const response = await fetch(`/api/cars?${params}`);
+    const response = await fetch(`/api/cars?${params}`, { cache: "no-store" });
     const data = await response.json();
     setCars(data.cars || []);
     setPage(data.pagination?.page || 1);
@@ -67,7 +67,17 @@ export default function CarsPage() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadCars(1); }, 0);
-    return () => window.clearTimeout(timer);
+    const refreshCars = () => { void loadCars(1); };
+    const refreshVisibleCars = () => {
+      if (document.visibilityState === "visible") refreshCars();
+    };
+    window.addEventListener("focus", refreshCars);
+    document.addEventListener("visibilitychange", refreshVisibleCars);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refreshCars);
+      document.removeEventListener("visibilitychange", refreshVisibleCars);
+    };
   }, [sort]);
 
   const submitFilters = (event: React.FormEvent) => {

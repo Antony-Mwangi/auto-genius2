@@ -12,7 +12,7 @@ import Footer from "@/app/components/Footer";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   await connectDB();
-  const car = await Car.findOne({ slug, published: true }).lean();
+  const car = await Car.findOne({ slug, published: { $ne: false } }).lean();
   if (!car) return { title: "Vehicle Not Found" };
   const description = `${car.make} ${car.model} ${car.year} at KES ${car.price.toLocaleString()} - ${car.description.slice(0, 150)}`;
   const cover = car.images?.find((image: { isPrimary: boolean }) => image.isPrimary)?.url || car.images?.[0]?.url;
@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function CarDetailsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   await connectDB();
-  const car = await Car.findOne({ slug, published: true, availability: { $ne: "sold" } }).lean();
+  const car = await Car.findOne({ slug, published: { $ne: false }, availability: { $ne: "sold" } }).lean();
   if (!car) notFound();
-  const related = await Car.find({ _id: { $ne: car._id }, published: true, availability: { $ne: "sold" }, $or: [{ make: car.make }, { bodyType: car.bodyType }] }).sort({ featured: -1, createdAt: -1 }).limit(3).lean();
+  const related = await Car.find({ _id: { $ne: car._id }, published: { $ne: false }, availability: { $ne: "sold" }, $or: [{ make: car.make }, { bodyType: car.bodyType }] }).sort({ featured: -1, createdAt: -1 }).limit(3).lean();
   const coverImages = car.images?.length ? car.images : [];
   const specs = [
     ["Make", car.make], ["Model", car.model], ["Year", car.year], ["Mileage", `${car.mileage.toLocaleString()} km`],

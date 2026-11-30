@@ -61,7 +61,7 @@ export default function AdminCarsPage() {
       driveType: car.driveType || "AWD", doors: car.doors || 5, seats: car.seats || 5, condition: car.condition,
       location: car.location, description: car.description, features: car.features?.join(", ") || "",
       registrationInfo: car.registrationInfo || "", referenceNumber: car.referenceNumber, featured: car.featured,
-      published: car.published, availability: car.availability,
+      published: car.published ?? true, availability: car.availability,
     });
     setExistingImages(car.images || []);
     setNewFiles([]);
@@ -121,7 +121,7 @@ export default function AdminCarsPage() {
       <div className="h-24 overflow-hidden rounded-xl bg-black/20">
         {car.images?.[0] && <img src={car.images.find((image) => image.isPrimary)?.url || car.images[0].url} alt={car.title} className="h-full w-full object-cover" />}
       </div>
-      <div><div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{car.title}</h3>{car.featured && <span className="rounded-full bg-orange-500 px-2 py-1 text-xs">Featured</span>}</div><p className="mt-1 text-sm text-gray-400">{car.make} {car.model} · {car.year} · KES {car.price.toLocaleString()}</p><p className="mt-2 text-xs text-gray-500">{car.referenceNumber} · {car.availability} · {car.published ? "Published" : "Unpublished"}</p></div>
+      <div><div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{car.title}</h3>{car.featured && <span className="rounded-full bg-orange-500 px-2 py-1 text-xs">Featured</span>}</div><p className="mt-1 text-sm text-gray-400">{car.make} {car.model} · {car.year} · KES {car.price.toLocaleString()}</p><p className="mt-2 text-xs text-gray-500">{car.referenceNumber} · {car.availability} · {(car.published ?? true) ? "Published" : "Unpublished"}</p></div>
       <div className="flex items-start gap-2"><button onClick={() => editCar(car)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold hover:border-orange-500">Edit</button><button onClick={() => removeCar(car)} className="rounded-lg border border-red-500/30 px-3 py-2 text-xs font-bold text-red-400">Delete</button></div>
     </article>
   );
