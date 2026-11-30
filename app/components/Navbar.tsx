@@ -48,7 +48,13 @@ export default function Navbar() {
                 className="text-gray-300 hover:text-orange-400 transition-colors duration-200 font-medium px-3 py-2 rounded-md hover:bg-white/5 text-sm lg:text-base"
                 href="/cars"
               >
-                Cars
+                Cars Inventory
+              </Link>
+              <Link
+                className="text-gray-300 hover:text-orange-400 transition-colors duration-200 font-medium px-3 py-2 rounded-md hover:bg-white/5 text-sm lg:text-base"
+                href="/import-process"
+              >
+                Cars Import Process
               </Link>
               <Link
                 className="text-gray-300 hover:text-orange-400 transition-colors duration-200 font-medium px-3 py-2 rounded-md hover:bg-white/5 text-sm lg:text-base"
@@ -125,7 +131,14 @@ export default function Navbar() {
                   className="text-gray-300 hover:text-orange-400 hover:bg-white/5 transition-colors duration-200 font-medium px-4 py-3 rounded-lg text-base"
                   href="/cars"
                 >
-                  Cars
+                  Cars Inventory
+                </Link>
+                <Link
+                  onClick={closeMobileMenu}
+                  className="text-gray-300 hover:text-orange-400 hover:bg-white/5 transition-colors duration-200 font-medium px-4 py-3 rounded-lg text-base"
+                  href="/import-process"
+                >
+                  Cars Import Process
                 </Link>
                 <Link
                   onClick={closeMobileMenu}

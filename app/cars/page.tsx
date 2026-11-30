@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Navbar from "@/app/components/Navbar";
+import Footer from "@/app/components/Footer";
 
 type Car = {
   _id: string;
@@ -74,69 +76,87 @@ export default function CarsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#090b10] text-white">
-      <section className="border-b border-white/10 bg-[linear-gradient(135deg,#111827,#090b10)]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-orange-500">Auto Genius Motor Hub</p>
-          <h1 className="max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">Find your next vehicle</h1>
-          <p className="mt-4 max-w-2xl text-gray-400">Explore quality vehicles available from Auto Genius Spare Parts LTD.</p>
+    <main className="min-h-screen bg-[#f7f7f5] text-gray-950">
+      <Navbar />
+      <section className="border-b border-gray-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-orange-600">Available import inventory</p>
+          <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">Search quality Japanese vehicles</h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">Browse vehicles available for sourcing and importing. Our team verifies details and manages the full journey from Japan to Kenya.</p>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <form onSubmit={submitFilters} className="mb-8 grid gap-3 rounded-2xl border border-white/10 bg-[#111827] p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make, model or keyword" className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500 lg:col-span-2" />
-          <input value={make} onChange={(event) => setMake(event.target.value)} placeholder="Make" className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500" />
-          <input value={model} onChange={(event) => setModel(event.target.value)} placeholder="Model" className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500" />
-          <input value={year} onChange={(event) => setYear(event.target.value)} type="number" placeholder="Year" className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500" />
-          <input value={minPrice} onChange={(event) => setMinPrice(event.target.value)} type="number" min="0" placeholder="Min price" className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500" />
-          <input value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} type="number" min="0" placeholder="Max price" className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500" />
-          <input value={maxMileage} onChange={(event) => setMaxMileage(event.target.value)} type="number" min="0" placeholder="Maximum mileage" className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500" />
+        <form onSubmit={submitFilters} className="mb-10 grid gap-3 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make, model or keyword" className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 lg:col-span-2" />
+          <input value={make} onChange={(event) => setMake(event.target.value)} placeholder="Make" className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500" />
+          <input value={model} onChange={(event) => setModel(event.target.value)} placeholder="Model" className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500" />
+          <input value={year} onChange={(event) => setYear(event.target.value)} type="number" placeholder="Year" className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500" />
+          <input value={minPrice} onChange={(event) => setMinPrice(event.target.value)} type="number" min="0" placeholder="Min price" className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500" />
+          <input value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} type="number" min="0" placeholder="Max price" className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500" />
+          <input value={maxMileage} onChange={(event) => setMaxMileage(event.target.value)} type="number" min="0" placeholder="Maximum mileage" className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500" />
           {[
             [fuelType, setFuelType, "Fuel type", ["Petrol", "Diesel", "Hybrid", "Electric", "Plug-in Hybrid"]],
             [transmission, setTransmission, "Transmission", ["Automatic", "Manual", "CVT", "DCT"]],
             [bodyType, setBodyType, "Body type", ["SUV", "Sedan", "Hatchback", "Pickup", "Coupe", "Convertible", "Van", "Wagon", "Minivan"]],
             [condition, setCondition, "Condition", ["New", "Used", "Certified Pre-Owned"]],
           ].map(([value, setter, placeholder, options]) => (
-            <select key={String(placeholder)} value={value as string} onChange={(event) => (setter as (value: string) => void)(event.target.value)} className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500">
+            <select key={String(placeholder)} value={value as string} onChange={(event) => (setter as (value: string) => void)(event.target.value)} className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500">
               <option value="">{String(placeholder)}</option>
               {(options as string[]).map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
           ))}
-          <select value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-xl border border-white/10 bg-[#1a1f2e] px-4 py-3 text-sm outline-none focus:border-orange-500">
+          <select value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500">
             <option value="featured">Newest / Featured</option>
             <option value="oldest">Oldest</option>
             <option value="priceAsc">Lowest price</option>
             <option value="priceDesc">Highest price</option>
           </select>
-          <button type="submit" className="rounded-xl bg-orange-500 px-5 py-3 font-bold transition hover:bg-orange-600 sm:col-span-2 lg:col-span-2">Apply filters</button>
+          <button type="submit" className="rounded-full bg-orange-500 px-5 py-3 font-black text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600 sm:col-span-2 lg:col-span-2">Apply filters</button>
         </form>
 
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, index) => <div key={index} className="h-96 animate-pulse rounded-2xl border border-white/10 bg-white/5" />)}</div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, index) => <div key={index} className="h-96 animate-pulse rounded-3xl border border-gray-200 bg-gray-100" />)}</div>
         ) : cars.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#111827] px-6 py-16 text-center"><h2 className="text-xl font-bold">No vehicles found</h2><p className="mt-2 text-gray-400">Try broadening or clearing your filters.</p></div>
+          <div className="rounded-3xl border border-gray-200 bg-white px-6 py-16 text-center"><h2 className="text-xl font-black">No vehicles found</h2><p className="mt-2 text-gray-500">Try broadening or clearing your filters.</p></div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {cars.map((car) => {
               const cover = car.images.find((image) => image.isPrimary)?.url || car.images[0]?.url;
+              const whatsappText = encodeURIComponent(
+                `Hello Auto Genius, I'm interested in importing this vehicle:\n\n` +
+                `Vehicle: ${car.year} ${car.make} ${car.model}\n` +
+                `Listing: ${car.title}\n` +
+                `Listed price: KES ${car.price.toLocaleString()}\n\n` +
+                `Please share the import quotation, available options and the next steps.`
+              );
               return (
-                <article key={car._id} className="group overflow-hidden rounded-2xl border border-white/10 bg-[#111827] transition hover:-translate-y-1 hover:border-orange-500/40">
+                <article key={car._id} className="group overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                   <Link href={`/cars/${car.slug}`} className="block">
-                    <div className="relative h-56 bg-[#1a1f2e]">
+                    <div className="relative h-56 bg-gray-100">
                       {cover ? <Image src={cover} alt={car.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-gray-500">No image</div>}
-                      {car.featured && <span className="absolute left-3 top-3 rounded-full bg-orange-500 px-3 py-1 text-xs font-bold">Featured</span>}
-                      <span className="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold capitalize">{car.availability}</span>
+                      {car.featured && <span className="absolute left-3 top-3 rounded-full bg-orange-500 px-3 py-1 text-xs font-black text-white">Featured</span>}
+                      <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold capitalize text-gray-900 shadow-sm">{car.availability}</span>
                     </div>
                     <div className="p-5">
-                      <h2 className="text-xl font-bold">{car.title}</h2>
-                      <p className="mt-1 text-sm text-gray-400">{car.make} {car.model} · {car.year}</p>
-                      <p className="mt-4 text-2xl font-black text-orange-400">KES {car.price.toLocaleString()} {car.negotiable && <span className="text-xs font-semibold text-gray-400">Negotiable</span>}</p>
-                      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-xs text-gray-300">
+                      <h2 className="text-xl font-black">{car.title}</h2>
+                      <p className="mt-1 text-sm text-gray-500">{car.make} {car.model} · {car.year}</p>
+                      <p className="mt-4 text-2xl font-black text-orange-600">KES {car.price.toLocaleString()} {car.negotiable && <span className="text-xs font-bold text-gray-500">Negotiable</span>}</p>
+                      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-gray-100 pt-4 text-xs font-semibold text-gray-600">
                         <span>{car.mileage.toLocaleString()} km</span><span>{car.fuelType}</span><span>{car.transmission}</span>
                       </div>
                     </div>
                   </Link>
+                  <div className="px-5 pb-5">
+                    <a
+                      href={`https://wa.me/254714200500?text=${whatsappText}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block rounded-full bg-orange-500 px-5 py-3 text-center text-sm font-black text-white hover:bg-orange-600"
+                    >
+                      Enquire on WhatsApp
+                    </a>
+                  </div>
                 </article>
               );
             })}
@@ -145,12 +165,13 @@ export default function CarsPage() {
 
         {pages > 1 && (
           <div className="mt-8 flex items-center justify-center gap-3">
-            <button disabled={page <= 1} onClick={() => loadCars(page - 1)} className="rounded-lg border border-white/10 px-4 py-2 disabled:opacity-40">Previous</button>
-            <span className="text-sm text-gray-400">Page {page} of {pages}</span>
-            <button disabled={page >= pages} onClick={() => loadCars(page + 1)} className="rounded-lg border border-white/10 px-4 py-2 disabled:opacity-40">Next</button>
+            <button disabled={page <= 1} onClick={() => loadCars(page - 1)} className="rounded-full border border-gray-200 bg-white px-4 py-2 font-semibold disabled:opacity-40">Previous</button>
+            <span className="text-sm text-gray-500">Page {page} of {pages}</span>
+            <button disabled={page >= pages} onClick={() => loadCars(page + 1)} className="rounded-full border border-gray-200 bg-white px-4 py-2 font-semibold disabled:opacity-40">Next</button>
           </div>
         )}
       </section>
+      <Footer />
     </main>
   );
 }

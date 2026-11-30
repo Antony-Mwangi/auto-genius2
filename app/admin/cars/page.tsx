@@ -130,7 +130,7 @@ export default function AdminCarsPage() {
     <main className="min-h-screen bg-[#090b10] text-white">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-widest text-orange-500">Admin terminal</p><h1 className="mt-1 text-3xl font-black">Car Sales Management</h1></div>
+          <div><p className="text-xs font-bold uppercase tracking-widest text-orange-500">Admin terminal</p><h1 className="mt-1 text-3xl font-black">Vehicle Import Management</h1></div>
           <Link href="/admin/dashboard" className="rounded-xl border border-white/10 px-4 py-2 text-sm">Spare parts dashboard</Link>
         </div>
 
@@ -142,13 +142,13 @@ export default function AdminCarsPage() {
         </div>
 
         <nav className="mt-6 flex flex-wrap gap-2">
-          {([["cars", "Car inventory"], ["enquiries", "Car enquiries"], ["drives", "Test drives"], ["callbacks", "Callbacks"]] as const).map(([key, label]) => <button key={key} onClick={() => setTab(key)} className={`rounded-lg px-4 py-2 text-sm font-bold ${tab === key ? "bg-orange-500" : "border border-white/10 bg-[#111827]"}`}>{label}</button>)}
+          {([["cars", "Import inventory"], ["enquiries", "Import quotations"], ["drives", "Inspections"], ["callbacks", "Callbacks"]] as const).map(([key, label]) => <button key={key} onClick={() => setTab(key)} className={`rounded-lg px-4 py-2 text-sm font-bold ${tab === key ? "bg-orange-500" : "border border-white/10 bg-[#111827]"}`}>{label}</button>)}
         </nav>
 
         {tab === "cars" && (
           <div className="mt-6 grid gap-6 lg:grid-cols-[420px_1fr]">
             <form onSubmit={submitCar} className="space-y-3 rounded-2xl border border-white/10 bg-[#111827] p-5">
-              <div className="flex items-center justify-between"><h2 className="text-xl font-bold">{editingId ? "Edit vehicle" : "Add vehicle"}</h2>{editingId && <button type="button" onClick={resetForm} className="text-xs text-gray-400">Cancel</button>}</div>
+              <div className="flex items-center justify-between"><h2 className="text-xl font-bold">{editingId ? "Edit import vehicle" : "Add import vehicle"}</h2>{editingId && <button type="button" onClick={resetForm} className="text-xs text-gray-400">Cancel</button>}</div>
               {message && <p className="rounded-lg border border-orange-500/20 bg-orange-500/10 px-3 py-2 text-sm">{message}</p>}
               <div className="grid grid-cols-2 gap-3">
                 {field("title", "Vehicle title")} {field("make", "Make")} {field("model", "Model")} {field("year", "Year", "number")}

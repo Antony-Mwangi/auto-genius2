@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import Car from "@/models/Car";
 import VehicleActions from "./VehicleActions";
+import VehicleGallery from "./VehicleGallery";
+import Navbar from "@/app/components/Navbar";
+import Footer from "@/app/components/Footer";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -27,8 +30,6 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ slu
   if (!car) notFound();
   const related = await Car.find({ _id: { $ne: car._id }, published: true, availability: { $ne: "sold" }, $or: [{ make: car.make }, { bodyType: car.bodyType }] }).sort({ featured: -1, createdAt: -1 }).limit(3).lean();
   const coverImages = car.images?.length ? car.images : [];
-  const primary = coverImages.find((image: { isPrimary: boolean }) => image.isPrimary) || coverImages[0];
-
   const specs = [
     ["Make", car.make], ["Model", car.model], ["Year", car.year], ["Mileage", `${car.mileage.toLocaleString()} km`],
     ["Fuel", car.fuelType], ["Transmission", car.transmission], ["Engine", car.engineCapacity || "Not specified"],
@@ -51,73 +52,70 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ slu
   };
 
   return (
-    <main className="min-h-screen bg-[#090b10] text-white">
+    <main className="min-h-screen bg-[#f7f7f5] text-gray-950">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Link href="/cars" className="text-sm font-semibold text-gray-400 hover:text-orange-400">← Back to vehicles</Link>
-        <div className="mt-5 grid gap-8 lg:grid-cols-[1.15fr_.85fr]">
+      <Navbar />
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+        <nav className="mb-6 flex items-center gap-2 text-sm font-semibold text-gray-500" aria-label="Breadcrumb">
+          <Link href="/cars" className="hover:text-orange-600">Cars</Link>
+          <span>/</span>
+          <span className="truncate text-gray-900">{car.title}</span>
+        </nav>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_380px]">
           <div>
-            <div className="relative h-[300px] overflow-hidden rounded-2xl border border-white/10 bg-[#111827] sm:h-[520px]">
-              {primary ? <Image src={primary.url} alt={car.title} fill priority sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" /> : <div className="flex h-full items-center justify-center text-gray-500">No image available</div>}
-              {car.featured && <span className="absolute left-4 top-4 rounded-full bg-orange-500 px-3 py-1 text-xs font-bold">Featured</span>}
-              <span className="absolute right-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold capitalize">{car.availability}</span>
+            <div className="relative">
+              {car.featured && <span className="absolute left-5 top-5 z-10 rounded-full bg-orange-500 px-4 py-1.5 text-xs font-bold text-white">Featured</span>}
+              <VehicleGallery title={car.title} images={coverImages} />
             </div>
-            {coverImages.length > 1 && (
-              <div className="mt-3 grid grid-cols-4 gap-3">
-                {coverImages.slice(0, 8).map((image: { _id?: string; url: string }, index: number) => (
-                  <div key={image._id?.toString() || index} className="relative h-20 overflow-hidden rounded-lg border border-white/10 sm:h-28">
-                    <Image src={image.url} alt={`${car.title} view ${index + 1}`} fill sizes="25vw" className="object-cover" />
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
-          <aside>
-            <p className="text-sm font-bold uppercase tracking-widest text-orange-500">{car.referenceNumber}</p>
-            <h1 className="mt-2 text-3xl font-black sm:text-4xl">{car.title}</h1>
-            <p className="mt-2 text-gray-400">{car.make} {car.model} · {car.year}</p>
-            <div className="mt-6 rounded-2xl border border-orange-500/20 bg-[#111827] p-5">
-              <p className="text-3xl font-black text-orange-400">KES {car.price.toLocaleString()}</p>
-              {car.negotiable && <p className="mt-1 text-sm text-gray-400">Price negotiable</p>}
+          <aside className="lg:sticky lg:top-36 lg:self-start">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-orange-600">{car.referenceNumber}</p>
+            <h1 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{car.title}</h1>
+            <p className="mt-3 font-medium text-gray-500">{car.make} {car.model} · {car.year}</p>
+            <div className="mt-6 rounded-3xl border border-orange-200 bg-orange-50 p-6">
+              <p className="text-3xl font-black text-gray-950">KES {car.price.toLocaleString()}</p>
+              {car.negotiable && <p className="mt-1 text-sm font-semibold text-orange-700">Price negotiable</p>}
             </div>
-            <VehicleActions car={{ _id: car._id.toString(), title: car.title, price: car.price, referenceNumber: car.referenceNumber }} whatsappNumber={process.env.ADMIN_WHATSAPP_NUMBER} />
+            <VehicleActions car={{ _id: car._id.toString(), title: car.title, make: car.make, model: car.model, year: car.year, price: car.price, referenceNumber: car.referenceNumber }} whatsappNumber="254714200500" />
           </aside>
         </div>
 
-        <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px]">
-          <div>
-            <h2 className="text-2xl font-bold">Vehicle overview</h2>
-            <p className="mt-4 whitespace-pre-line leading-7 text-gray-300">{car.description}</p>
+        <section className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-orange-600">Vehicle details</p>
+            <h2 className="mt-2 text-2xl font-black">Vehicle overview</h2>
+            <p className="mt-5 whitespace-pre-line leading-7 text-gray-600">{car.description}</p>
             {car.features?.length > 0 && (
               <div className="mt-8">
-                <h2 className="text-2xl font-bold">Features</h2>
+                <h2 className="text-xl font-black">Key features</h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {car.features.map((feature: string) => <div key={feature} className="rounded-xl border border-white/10 bg-[#111827] px-4 py-3 text-sm text-gray-200">✓ {feature}</div>)}
+                  {car.features.map((feature: string) => <div key={feature} className="rounded-xl border border-orange-100 bg-orange-50/60 px-4 py-3 text-sm font-semibold text-gray-700">✓ {feature}</div>)}
                 </div>
               </div>
             )}
           </div>
 
-          <aside className="rounded-2xl border border-white/10 bg-[#111827] p-5">
-            <h2 className="text-xl font-bold">Key specifications</h2>
-            <dl className="mt-4 divide-y divide-white/10">
-              {specs.map(([label, value]) => <div key={String(label)} className="flex justify-between gap-4 py-3 text-sm"><dt className="text-gray-400">{label}</dt><dd className="text-right font-semibold">{String(value)}</dd></div>)}
-              {car.registrationInfo && <div className="flex justify-between gap-4 py-3 text-sm"><dt className="text-gray-400">Registration</dt><dd className="text-right font-semibold">{car.registrationInfo}</dd></div>}
+          <aside className="rounded-3xl border border-gray-200 bg-white p-6">
+            <h2 className="text-xl font-black">Key specifications</h2>
+            <dl className="mt-4 divide-y divide-gray-100">
+              {specs.map(([label, value]) => <div key={String(label)} className="flex justify-between gap-4 py-3.5 text-sm"><dt className="text-gray-500">{label}</dt><dd className="text-right font-bold text-gray-900">{String(value)}</dd></div>)}
+              {car.registrationInfo && <div className="flex justify-between gap-4 py-3.5 text-sm"><dt className="text-gray-500">Registration</dt><dd className="text-right font-bold text-gray-900">{car.registrationInfo}</dd></div>}
             </dl>
           </aside>
         </section>
 
         {related.length > 0 && (
-          <section className="mt-12">
-            <h2 className="text-2xl font-bold">Similar vehicles</h2>
+          <section className="mt-16">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-orange-600">You may also like</p>
+            <h2 className="mt-2 text-3xl font-black">Similar vehicles</h2>
             <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => {
                 const itemCover = item.images?.find((image: { isPrimary: boolean }) => image.isPrimary)?.url || item.images?.[0]?.url;
                 return (
-                  <Link key={item._id.toString()} href={`/cars/${item.slug}`} className="overflow-hidden rounded-2xl border border-white/10 bg-[#111827]">
-                    <div className="relative h-48">{itemCover && <Image src={itemCover} alt={item.title} fill sizes="33vw" className="object-cover" />}</div>
-                    <div className="p-4"><h3 className="font-bold">{item.title}</h3><p className="mt-2 text-orange-400 font-bold">KES {item.price.toLocaleString()}</p></div>
+                  <Link key={item._id.toString()} href={`/cars/${item.slug}`} className="group overflow-hidden rounded-3xl border border-gray-200 bg-white transition hover:-translate-y-1 hover:shadow-xl">
+                    <div className="relative h-52 bg-gray-100">{itemCover && <Image src={itemCover} alt={item.title} fill sizes="33vw" className="object-cover transition duration-500 group-hover:scale-105" />}</div>
+                    <div className="p-5"><h3 className="font-black">{item.title}</h3><p className="mt-2 font-black text-orange-600">KES {item.price.toLocaleString()}</p></div>
                   </Link>
                 );
               })}
@@ -125,6 +123,7 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ slu
           </section>
         )}
       </div>
+      <Footer />
     </main>
   );
 }
