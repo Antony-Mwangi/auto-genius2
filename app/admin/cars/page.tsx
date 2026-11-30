@@ -131,8 +131,12 @@ export default function AdminCarsPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-widest text-orange-500">Admin terminal</p><h1 className="mt-1 text-3xl font-black">Vehicle Import Management</h1></div>
-          <Link href="/admin/dashboard" className="rounded-xl border border-white/10 px-4 py-2 text-sm">Spare parts dashboard</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/cars" className="rounded-xl bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600">View customer inventory</Link>
+            <Link href="/admin/dashboard" className="rounded-xl border border-white/10 px-4 py-2 text-sm">Spare parts dashboard</Link>
+          </div>
         </div>
+        <p className="mt-3 text-sm text-gray-400">Vehicles saved here appear on the customer inventory when Published is enabled and availability is not Sold. Spare-parts products are managed separately.</p>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           {[
