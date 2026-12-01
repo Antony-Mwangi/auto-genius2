@@ -20,6 +20,10 @@ const emptyCar = {
   referenceNumber: "", featured: false, published: true, availability: "available",
 };
 
+function notifyCustomerInventory() {
+  window.localStorage.setItem("carInventoryUpdatedAt", String(Date.now()));
+}
+
 export default function AdminCarsPage() {
   const [tab, setTab] = useState<"cars" | "enquiries" | "drives" | "callbacks">("cars");
   const [cars, setCars] = useState<Car[]>([]);
@@ -37,7 +41,7 @@ export default function AdminCarsPage() {
 
   const load = async () => {
     const [carsRes, statsRes, enquiriesRes, drivesRes, callbacksRes] = await Promise.all([
-      fetch("/api/admin/cars"), fetch("/api/admin/car-stats"), fetch("/api/admin/car-enquiries"),
+      fetch("/api/admin/cars", { cache: "no-store" }), fetch("/api/admin/car-stats"), fetch("/api/admin/car-enquiries"),
       fetch("/api/admin/test-drives"), fetch("/api/admin/callback-requests"),
     ]);
     if (carsRes.ok) setCars((await carsRes.json()).cars || []);
@@ -84,7 +88,11 @@ export default function AdminCarsPage() {
       const response = await fetch(editingId ? `/api/cars/${editingId}` : "/api/cars", { method: editingId ? "PATCH" : "POST", body: data });
       const result = await response.json();
       setMessage(result.message || "Vehicle saved.");
-      if (response.ok) { resetForm(); await load(); }
+      if (response.ok) {
+        notifyCustomerInventory();
+        resetForm();
+        await load();
+      }
     } catch {
       setMessage("Unable to save vehicle.");
     } finally {
@@ -95,7 +103,10 @@ export default function AdminCarsPage() {
   const removeCar = async (car: Car) => {
     if (!window.confirm(`Delete ${car.title}? This cannot be undone.`)) return;
     const response = await fetch(`/api/cars/${car._id}`, { method: "DELETE" });
-    if (response.ok) await load();
+    if (response.ok) {
+      notifyCustomerInventory();
+      await load();
+    }
   };
 
   const patchRecord = async (endpoint: string, id: string, body: Record<string, string>) => {

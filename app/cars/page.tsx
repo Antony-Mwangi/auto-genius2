@@ -28,6 +28,7 @@ type Car = {
 export default function CarsPage() {
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
@@ -45,24 +46,32 @@ export default function CarsPage() {
 
   const loadCars = async (nextPage = 1) => {
     setLoading(true);
-    const params = new URLSearchParams({ page: String(nextPage), limit: "12", sort });
-    if (search) params.set("search", search);
-    if (make) params.set("make", make);
-    if (model) params.set("model", model);
-    if (year) params.set("year", year);
-    if (minPrice) params.set("minPrice", minPrice);
-    if (maxPrice) params.set("maxPrice", maxPrice);
-    if (fuelType) params.set("fuelType", fuelType);
-    if (transmission) params.set("transmission", transmission);
-    if (bodyType) params.set("bodyType", bodyType);
-    if (condition) params.set("condition", condition);
-    if (maxMileage) params.set("maxMileage", maxMileage);
-    const response = await fetch(`/api/cars?${params}`, { cache: "no-store" });
-    const data = await response.json();
-    setCars(data.cars || []);
-    setPage(data.pagination?.page || 1);
-    setPages(data.pagination?.pages || 1);
-    setLoading(false);
+    setLoadError("");
+    try {
+      const params = new URLSearchParams({ page: String(nextPage), limit: "12", sort });
+      if (search) params.set("search", search);
+      if (make) params.set("make", make);
+      if (model) params.set("model", model);
+      if (year) params.set("year", year);
+      if (minPrice) params.set("minPrice", minPrice);
+      if (maxPrice) params.set("maxPrice", maxPrice);
+      if (fuelType) params.set("fuelType", fuelType);
+      if (transmission) params.set("transmission", transmission);
+      if (bodyType) params.set("bodyType", bodyType);
+      if (condition) params.set("condition", condition);
+      if (maxMileage) params.set("maxMileage", maxMileage);
+      const response = await fetch(`/api/cars?${params}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to load vehicles.");
+      setCars(data.cars || []);
+      setPage(data.pagination?.page || 1);
+      setPages(data.pagination?.pages || 1);
+    } catch (error) {
+      setCars([]);
+      setLoadError(error instanceof Error ? error.message : "Unable to load vehicles.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -71,12 +80,17 @@ export default function CarsPage() {
     const refreshVisibleCars = () => {
       if (document.visibilityState === "visible") refreshCars();
     };
+    const refreshAfterAdminUpdate = (event: StorageEvent) => {
+      if (event.key === "carInventoryUpdatedAt") refreshCars();
+    };
     window.addEventListener("focus", refreshCars);
     document.addEventListener("visibilitychange", refreshVisibleCars);
+    window.addEventListener("storage", refreshAfterAdminUpdate);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("focus", refreshCars);
       document.removeEventListener("visibilitychange", refreshVisibleCars);
+      window.removeEventListener("storage", refreshAfterAdminUpdate);
     };
   }, [sort]);
 
@@ -127,6 +141,12 @@ export default function CarsPage() {
 
         {loading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, index) => <div key={index} className="h-96 animate-pulse rounded-3xl border border-gray-200 bg-gray-100" />)}</div>
+        ) : loadError ? (
+          <div className="rounded-3xl border border-red-200 bg-red-50 px-6 py-16 text-center">
+            <h2 className="text-xl font-black text-red-800">Vehicles could not be loaded</h2>
+            <p className="mt-2 text-red-700">{loadError}</p>
+            <button onClick={() => loadCars(page)} className="mt-5 rounded-full bg-orange-500 px-5 py-3 font-bold text-white hover:bg-orange-600">Try again</button>
+          </div>
         ) : cars.length === 0 ? (
           <div className="rounded-3xl border border-gray-200 bg-white px-6 py-16 text-center"><h2 className="text-xl font-black">No vehicles found</h2><p className="mt-2 text-gray-500">Try broadening or clearing your filters.</p></div>
         ) : (

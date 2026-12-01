@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       sortParam === "oldest" ? { createdAt: 1 } :
       sortParam === "priceAsc" ? { price: 1 } :
       sortParam === "priceDesc" ? { price: -1 } :
-      { featured: -1, createdAt: -1 };
+      { featured: -1, updatedAt: -1, createdAt: -1 };
 
     const [cars, total] = await Promise.all([
       Car.find(query).sort(sort).skip((page - 1) * limit).limit(limit).lean(),
